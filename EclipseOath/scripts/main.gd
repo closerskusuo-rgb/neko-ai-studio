@@ -148,7 +148,7 @@ func _draw_actor(p: Vector2, tint: Color, label: String, npc: bool) -> void:
 
 func _draw_enemy(e: Dictionary) -> void:
 	var p: Vector2 = e.pos
-	var boss := e.kind == "guardian"
+	var boss: bool = e.kind == "guardian"
 	var tint := Color("#a94d5d") if e.kind == "wolf" else Color("#8e73c8")
 	if e.kind == "bandit": tint = Color("#c58b55")
 	if boss: tint = Color("#d64d9c")
