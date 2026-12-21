@@ -5,3 +5,5 @@ Add CI debug signing keystore.
 Install Godot 4.3 required NDK and CMake packages.
 Add verbose diagnostics for Android export configuration.
 Fix debug signing path expansion for CI.
+
+Build configuration refreshed: 2026-12-21T10:56:13.935Z
