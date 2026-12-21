@@ -81,18 +81,18 @@ jobs:
           test -d "$ANDROID_HOME/ndk/23.2.8568313"
           test -d "$ANDROID_HOME/cmake/3.10.2.4988404"
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
-          mkdir -p build
+          mkdir -p EclipseOath/build
           godot --headless --verbose --path EclipseOath --export-debug "Android" build/EclipseOath-debug.apk
 
       - name: Report APK size
         run: |
-          test -s build/EclipseOath-debug.apk
-          du -h build/EclipseOath-debug.apk
+          test -s EclipseOath/build/EclipseOath-debug.apk
+          du -h EclipseOath/build/EclipseOath-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Eclipse-Oath-Android-APK
-          path: build/EclipseOath-debug.apk
+          path: EclipseOath/build/EclipseOath-debug.apk
           if-no-files-found: error
           retention-days: 14
