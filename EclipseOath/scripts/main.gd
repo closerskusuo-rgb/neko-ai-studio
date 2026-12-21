@@ -1,6 +1,5 @@
 extends Control
 
-const FONT = preload("res://assets/game_font.tres") if ResourceLoader.exists("res://assets/game_font.tres") else null
 const WORLD_SIZE := Vector2(1800, 1000)
 var hero := Vector2(260, 390)
 var move_touch := Vector2.ZERO
