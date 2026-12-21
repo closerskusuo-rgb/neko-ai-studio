@@ -204,7 +204,7 @@ func _quest_text() -> String:
 
 func _spawn_quest_enemies() -> void:
 	enemies.clear()
-	if quest <= 1:
+	if quest == 1:
 		var spots := [Vector2(680, 330), Vector2(790, 570), Vector2(950, 350), Vector2(1080, 600)]
 		for i in range(4 - wolves):
 			_add_enemy("wolf", spots[i], "Gloom Wolf", 35 + level * 4, 7, 65, 24)
