@@ -23,6 +23,11 @@ var boss_dead := false
 var enemies: Array[Dictionary] = []
 var toast := "Find Elder Rowan in Lanternfall."
 var toast_timer := 5.0
+var dialogue_title := ""
+var dialogue_text := ""
+var dialogue_timer := 0.0
+var defeated := false
+var respawn_timer := 0.0
 var attack_flash := 0.0
 var save_path := "user://eclipse_oath_save.cfg"
 var npcs := [
@@ -63,6 +68,8 @@ func _process(delta: float) -> void:
 		enemies[i] = e
 	if toast_timer > 0:
 		toast_timer -= delta
+	if dialogue_timer > 0.0:
+		dialogue_timer -= delta
 	if attack_flash > 0:
 		attack_flash -= delta
 	queue_redraw()
@@ -180,7 +187,13 @@ func _draw_hud() -> void:
 	_button(Vector2(810, 465), "POTION")
 	draw_circle(Vector2(160, 420), 62, Color(0.8, 0.9, 1, 0.13))
 	draw_circle(Vector2(160, 420) + move_touch * 35.0 if moving_touch else Vector2(160, 420), 24, Color(0.8, 0.9, 1, 0.4))
-	if toast_timer > 0:
+	if dialogue_timer > 0.0:
+		draw_rect(Rect2(205, 330, 430, 125), Color(0.025, 0.035, 0.05, 0.96))
+		draw_rect(Rect2(205, 330, 430, 125), Color("#d7b979"), false, 2)
+		draw_string(ThemeDB.fallback_font, Vector2(225, 355), dialogue_title, HORIZONTAL_ALIGNMENT_LEFT, 390, 17, Color("#f3d58e"))
+		draw_string(ThemeDB.fallback_font, Vector2(225, 385), dialogue_text, HORIZONTAL_ALIGNMENT_LEFT, 390, 13, Color("#f1f1e9"))
+		draw_string(ThemeDB.fallback_font, Vector2(225, 440), "TAP TALK TO CONTINUE", HORIZONTAL_ALIGNMENT_LEFT, 390, 10, Color("#9fb4bd"))
+	elif toast_timer > 0:
 		draw_rect(Rect2(230, 475, 400, 42), Color(0.02, 0.03, 0.05, 0.88))
 		draw_string(ThemeDB.fallback_font, Vector2(245, 502), toast, HORIZONTAL_ALIGNMENT_CENTER, 370, 14, Color("#ffe7b0"))
 
@@ -296,6 +309,9 @@ func _update_quest() -> void:
 	_save_game()
 
 func _interact() -> void:
+	if dialogue_timer > 0.0:
+		dialogue_timer = 0.0
+		return
 	var nearest: Dictionary = {}
 	var best := 90.0
 	for n in npcs:
@@ -310,44 +326,44 @@ func _interact() -> void:
 		"elder":
 			if quest == 0:
 				quest = 1
-				notify("Rowan: Wolves threaten our village. Defeat four!")
+				_say("Elder Rowan", "The Eclipse has swallowed the eastern watchfires. Gloom Wolves now hunt our roads. Find four in the Shardwood and bring peace back to Lanternfall.")
 				_spawn_quest_enemies()
 			elif quest == 1:
-				notify("Rowan: The wolves must be stopped. %d/4." % wolves)
+				_say("Elder Rowan", "The wolves are still out there. You have defeated %d of four. Keep your guard up, young one." % wolves)
 			elif quest == 2:
-				notify("Rowan: Find three Dusk Shards in the Shardwood.")
+				_say("Elder Rowan", "Three Dusk Shards are lodged in the old ruins. Their light will open the Eclipse Shrine.")
 			elif quest == 3:
-				notify("Rowan: The Eclipse Guardian waits at the shrine.")
+				_say("Elder Rowan", "The Guardian was once sworn to protect Asterra. The Eclipse twisted its oath. End its corruption.")
 			elif quest == 4:
 				quest = 5
 				gold += 150
 				xp += 250
 				_gain_levels()
-				notify("ENDING: The Oath is restored. +150 gold!")
+				_say("Elder Rowan", "You did it. The shrine shines again, and the night retreats from Asterra. The Oath is restored. Our home will tell your story for generations.")
 			else:
 				notify("Rowan: Asterra will remember your courage.")
 		"trader":
 			if gold >= 12:
 				gold -= 12
 				potions += 1
-				notify("Mira: One potion for 12 gold.")
+				_say("Mira the Trader", "A fresh healing draught. Keep it close; the Shardwood is no place to travel wounded. That will be 12 gold.")
 			else: notify("Mira: Potions cost 12 gold.")
 		"smith":
 			if gold >= 30:
 				gold -= 30
 				weapon_level += 1
-				notify("Bram: Weapon upgraded!")
+				_say("Bram the Smith", "A sharper edge and a truer balance. Your weapon is stronger now. Make every strike count.")
 			elif gold >= 20:
 				gold -= 20
 				armor_level += 1
 				hp = mini(hp + 8, _max_hp())
-				notify("Bram: Armor upgraded!")
+				_say("Bram the Smith", "Layered steel and reinforced leather. It will not stop the Eclipse, but it may give you another chance.")
 			else: notify("Bram: Bring me 20 gold for armor or 30 for a weapon.")
 		"scout":
 			if side_quest == 0:
 				side_quest = 1
 				bandits = 0
-				notify("Elio: Clear three bandits from the eastern road.")
+				_say("Scout Elio", "Bandits have blocked the eastern road and are stealing village supplies. Clear out three of them and I will reward you.")
 				_spawn_quest_enemies()
 			elif side_quest == 1: notify("Elio: Bandits defeated %d/3." % bandits)
 			else: notify("Elio: The road is safer thanks to you.")
@@ -416,6 +432,12 @@ func _load_game() -> void:
 	side_quest = int(cfg.get_value("quest", "side", 0))
 	bandits = int(cfg.get_value("quest", "bandits", 0))
 	boss_dead = bool(cfg.get_value("quest", "boss_dead", false))
+
+func _say(who: String, words: String) -> void:
+	dialogue_title = who
+	dialogue_text = words
+	dialogue_timer = 7.0
+	toast_timer = 0.0
 
 func notify(text: String) -> void:
 	toast = text
